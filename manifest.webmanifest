@@ -1,0 +1,10 @@
+{
+  "name": "Odprawiacz — symulator szkoleniowy",
+  "short_name": "Odprawiacz",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07111b",
+  "theme_color": "#0b1724",
+  "lang": "pl",
+  "description": "Szkoleniowy symulator przygotowania pociągu i dokumentacji R7/KPH"
+}

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1724">
+  <title>Odprawiacz — symulator szkoleniowy</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css?v=11">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">SYMULATOR SZKOLENIOWY</p>
+      <h1>Odprawiacz pociągów</h1>
+    </div>
+    <div class="top-actions">
+      <span id="saveState" class="save-state" aria-live="polite">Zapisano lokalnie</span>
+      <button id="randomizeConsistBtn" class="button primary" type="button">Losuj nowy skład</button>
+      <button id="resetBtn" class="button secondary" type="button">Rozpocznij od nowa</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="mission" aria-labelledby="missionTitle">
+      <div>
+        <p class="eyebrow">SCENARIUSZ 01</p>
+        <h2 id="missionTitle">Przygotowanie pociągu towarowego 664018</h2>
+        <p>Przygotuj mieszany skład: 2 różne lokomotywy i 15 wagonów wielu typów. Przepisz R7, ustaw hamulce, wypełnij KPH i podejmij decyzję.</p>
+      </div>
+      <div class="mission-metrics" aria-label="Parametry zadania">
+        <div><span>Czas</span><strong id="clock">00:00</strong></div>
+        <div><span>Postęp</span><strong id="progress">0%</strong></div>
+        <div><span>Wymagane P<sub>w</sub></span><strong>70%</strong></div>
+      </div>
+    </section>
+
+    <nav class="steps" aria-label="Etapy odprawy">
+      <button class="step is-active" data-panel="briefing" type="button"><span>1</span> Zlecenie</button>
+      <button class="step" data-panel="train" type="button"><span>2</span> Skład</button>
+      <button class="step" data-panel="r7" type="button"><span>3</span> R7</button>
+      <button class="step" data-panel="brakes" type="button"><span>4</span> Hamulce i KPH</button>
+      <button class="step" data-panel="decision" type="button"><span>5</span> Decyzja</button>
+    </nav>
+
+    <section id="briefing" class="panel is-active">
+      <div class="section-heading">
+        <div><p class="eyebrow">ZLECENIE</p><h2>Dokumenty wejściowe</h2></div>
+      </div>
+      <div class="info-grid">
+        <dl class="data-list">
+          <div><dt>Numer pociągu</dt><dd>664018</dd></div>
+          <div><dt>Relacja</dt><dd>Zabrzeg Czarnolesie — Katowice Muchowiec</dd></div>
+          <div><dt>Tor</dt><dd>12</dd></div>
+          <div><dt>Planowany odjazd</dt><dd>06:35</dd></div>
+          <div><dt>Wymagany procent hamowania</dt><dd>70%</dd></div>
+          <div><dt>Rodzaj pociągu</dt><dd>Towarowy</dd></div>
+        </dl>
+        <div class="instruction-box">
+          <h3>Twoje zadanie</h3>
+          <ol>
+            <li>Sprawdź zgodność numerów i kolejności pojazdów.</li>
+            <li>Wykonaj oględziny każdego pojazdu.</li>
+            <li>Zweryfikuj nastawy i sprawność hamulców.</li>
+            <li>Uzupełnij kartę próby hamulca i przygotuj ją do wydruku.</li>
+            <li>Zdecyduj, czy pociąg może zostać wyprawiony.</li>
+          </ol>
+          <label class="check-row"><input id="briefingRead" type="checkbox"> Zapoznałam/zapoznałem się ze zleceniem</label>
+        </div>
+      </div>
+    </section>
+
+    <section id="train" class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">STAN RZECZYWISTY · 17 POJAZDÓW</p><h2>Skład na torze 12</h2></div>
+        <p>Wybierz pojazd, odczytaj oznaczenia i wykonaj oględziny.</p>
+      </div>
+      <div id="trainDiagram" class="train-diagram" aria-label="Schemat składu pociągu"></div>
+      <div class="workspace-grid">
+        <article class="vehicle-detail" aria-live="polite">
+          <p class="eyebrow">WYBRANY POJAZD</p>
+          <h3 id="vehicleTitle">Wybierz pojazd ze składu</h3>
+          <dl id="vehicleData" class="data-list compact"></dl>
+        </article>
+        <form id="inspectionForm" class="inspection-form">
+          <h3>Oględziny</h3>
+          <label class="check-row"><input name="numberChecked" type="checkbox"> Numer EVN odczytany i porównany</label>
+          <label class="check-row"><input name="loadChecked" type="checkbox"> Ładunek, zamknięcia i oznaczenia sprawdzone</label>
+          <label class="check-row"><input name="technicalChecked" type="checkbox"> Stan techniczny i sprzęgi sprawdzone</label>
+          <label for="finding">Wynik oględzin</label>
+          <select id="finding" name="finding">
+            <option value="">— wybierz —</option>
+            <option value="ok">Bez uwag</option>
+            <option value="documentMismatch">Niezgodność z dokumentem</option>
+            <option value="brakeFault">Niesprawny hamulec</option>
+            <option value="loadFault">Nieprawidłowość ładunku</option>
+          </select>
+          <button class="button primary" type="submit">Zapisz oględziny pojazdu</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="r7" class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">DOKUMENT — WYPEŁNIJ SAMODZIELNIE</p><h2>Wykaz pojazdów kolejowych R7</h2><p>Przepisz dane z pojazdów stojących na torze, zachowując ich kolejność.</p></div>
+        <div class="button-row"><button id="clearR7Btn" class="button secondary" type="button">Wyczyść R7</button><button class="button secondary print-button" data-print="r7" type="button">Drukuj R7</button></div>
+      </div>
+      <div id="r7Editor" class="document-editor" aria-label="Wygodny formularz R7"></div>
+      <details class="document-preview">
+        <summary>Podgląd druku R7 · A4 pionowo</summary>
+      <div id="r7Print" class="document-sheet">
+        <div class="document-header">
+          <div class="blank-logo" aria-label="Puste pole nagłówka"></div>
+          <div>
+            <h3>WYKAZ POJAZDÓW KOLEJOWYCH W SKŁADZIE POCIĄGU</h3>
+            <p>Numer pociągu: <strong>664018</strong> · Zabrzeg Czarnolesie — Katowice Muchowiec</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="document-table">
+            <thead><tr><th>Lp.</th><th>Identyfikator EVN</th><th>Seria</th><th>Masa własna [t]</th><th>Ładunek [t]</th><th>Masa całkowita [t]</th><th>Masa hamująca [t]</th><th>Nastawa</th><th>Uwagi</th></tr></thead>
+            <tbody id="r7Rows"></tbody>
+          </table>
+        </div>
+      </div>
+      </details>
+      <div class="validation-box">
+        <button id="checkR7Btn" class="button primary" type="button">Sprawdź przepisany R7</button>
+        <p id="r7Status" class="validation-message" aria-live="polite">R7 nie został jeszcze sprawdzony.</p>
+      </div>
+    </section>
+
+    <section id="brakes" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">PRÓBA HAMULCA</p><h2>Tablice hamulcowe i karta próby hamulca</h2><p>Ustaw urządzenia wagonów, a następnie wypełnij kartę bezpośrednio na stronie albo wydrukuj ją i uzupełnij ręcznie.</p></div></div>
+      <div class="workspace-tabs" aria-label="Etapy pracy z hamulcami">
+        <button class="workspace-tab is-active" data-brake-view="devices" type="button">1. Ustaw urządzenia</button>
+        <button class="workspace-tab" data-brake-view="kph" type="button">2. Wypełnij KPH</button>
+      </div>
+      <div id="brakeDevicesView" class="brake-workspace">
+      <div class="brake-layout">
+        <div>
+          <h3>Tablice i urządzenia przestawcze</h3>
+          <div id="brakeList" class="brake-list"></div>
+        </div>
+        <div class="live-brake-summary"><p>Masa ogólna pociągu</p><strong id="totalMassText">—</strong><p>Czynna masa hamująca</p><strong id="brakeMassText">—</strong><p>Rzeczywisty procent hamowania</p><strong id="brakePercentText">—</strong></div>
+      </div>
+      <button class="button primary workspace-next" data-brake-view="kph" type="button">Dalej: wypełnij kartę KPH</button>
+      </div>
+      <div id="kphView" class="brake-workspace" hidden>
+      <div class="kph-toolbar" aria-label="Narzędzia karty próby hamulca">
+        <div>
+          <strong>Formularz KPH do wypełnienia</strong>
+          <p>Kliknij dowolne pole karty. Dane są zapisywane lokalnie razem ze scenariuszem.</p>
+        </div>
+        <div class="button-row">
+          <button id="fillKphBtn" class="button primary" type="button">Wstaw dane scenariusza do próby 1</button>
+          <button id="clearKphBtn" class="button secondary" type="button">Wyczyść KPH</button>
+          <button class="button secondary print-button" data-print="kph" type="button">Drukuj KPH · A4 pionowo</button>
+        </div>
+      </div>
+      <div id="kphEditor" class="document-editor" aria-label="Wygodny formularz karty próby hamulca"></div>
+      <details class="document-preview kph-preview">
+        <summary>Podgląd wiernego druku KPH · A4 pionowo</summary>
+      <div id="kphPrint" class="kph-document" aria-label="Karta próby hamulca do wypełnienia i wydruku">
+        <section class="kph-page kph-front">
+          <h3>KARTA PRÓBY HAMULCA I URZĄDZEŃ PNEUMATYCZNYCH</h3>
+          <table class="kph-table kph-meta"><tbody><tr><th>Miejsce wystawienia karty</th><td>Nazwa stacji: ...........................................................</td><td>Data wystawienia: ........................</td><td>Imię, nazwisko i podpis wystawiającego: ...........................................................</td></tr><tr><th>Nastawienie hamulców</th><td colspan="3">□ wolno działające G &nbsp;&nbsp; □ szybko działające P, pierwsze 5 wagonów G &nbsp;&nbsp; □ szybko działające P/R/R+Mg</td></tr></tbody></table>
+          <table class="kph-table kph-main"><thead><tr><th>Pozycja</th><th>Dane</th><th>Próba 1</th><th>Próba 2</th><th>Próba 3</th><th>Próba 4</th></tr></thead><tbody id="kphFrontRows"></tbody></table>
+          <div class="kph-notes"><p>1) Wpisać S — dla próby szczegółowej, U — dla próby uproszczonej.</p><p>2) Podać identyfikator EVN pojazdu trakcyjnego albo numer stanowiska.</p><p>3) Wpisać „tak”, „nie” albo „nie dotyczy”.</p></div>
+        </section>
+        <section class="kph-page kph-back">
+          <h3>INFORMACJE O UKŁADZIE HAMULCOWYM W SKŁADZIE POCIĄGU</h3>
+          <div id="kphPositionRows" class="position-diagram"></div>
+          <table class="kph-table"><thead><tr><th>Informacja</th><th>Próba 1</th><th>Próba 2</th><th>Próba 3</th><th>Próba 4</th></tr></thead><tbody><tr><th>Hamulce klockowe ze wstawkami kompozytowymi</th><td></td><td></td><td></td><td></td></tr><tr><th>Hamulce tarczowe</th><td></td><td></td><td></td><td></td></tr><tr><th>Hamulce nie luzujące stopniowo</th><td></td><td></td><td></td><td></td></tr></tbody></table>
+          <h4>Pojazdy z nieczynnym hamulcem</h4>
+          <table class="kph-table"><thead><tr><th>EVN / numer inwentarzowy</th><th>Państwo rejestracji</th><th>Identyfikator eksploatującego</th><th>Miejsce w składzie</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></tbody></table>
+          <table class="kph-table signatures"><tbody><tr><th>Imię, nazwisko i podpis prowadzącego próbę</th><td></td><td></td><td></td><td></td></tr><tr><th>Kierownika pociągu</th><td></td><td></td><td></td><td></td></tr><tr><th>Maszynisty</th><td></td><td></td><td></td><td></td></tr></tbody></table>
+          <div class="kph-notes"><p>Koniec pociągu oznaczyć symbolem ]. Pojazd z wyłączonym hamulcem zespolonym oznaczyć cyfrą 5. Pojazd z czynnym hamulcem ręcznym lub postojowym oznaczyć symbolem O.</p></div>
+        </section>
+      </div>
+      </details>
+      </div>
+    </section>
+
+    <section id="decision" class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">DECYZJA KOŃCOWA</p><h2>Czy pociąg może odjechać?</h2></div>
+      </div>
+      <div class="decision-grid">
+        <label class="decision-card"><input type="radio" name="decision" value="release"><span><strong>Wyprawić pociąg</strong><small>Skład i dokumentacja spełniają wymagania.</small></span></label>
+        <label class="decision-card"><input type="radio" name="decision" value="hold"><span><strong>Wstrzymać wyprawienie</strong><small>Najpierw trzeba usunąć wykrytą niezgodność.</small></span></label>
+      </div>
+      <label for="decisionReason">Uzasadnienie decyzji</label>
+      <textarea id="decisionReason" rows="4" placeholder="Opisz podstawę swojej decyzji"></textarea>
+      <button id="finishBtn" class="button primary large" type="button">Zakończ zadanie i pokaż raport</button>
+      <div id="report" class="report" hidden aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer>
+    Materiał szkoleniowy — aplikacja nie zastępuje obowiązujących instrukcji, uprawnień ani dokumentacji przewoźnika.
+  </footer>
+  <script src="app.js?v=11"></script>
+</body>
+</html>
